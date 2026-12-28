@@ -92,10 +92,6 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 - **300 peticiones por minuto y dirección IP**, configurable. Los teléfonos de un mismo wifi comparten ese límite.
 - **Los logs no guardan cabeceras**, para que la clave no aparezca en ellos.
 
-### Pendiente
-
-- **Al restaurar un respaldo (fase 8)** hay que subir todas las versiones por encima de las que ya vieron los teléfonos. Si no, dejarían de recibir cambios.
-
 ## Fase 5
 
 ### Sincronización en el teléfono
@@ -165,3 +161,24 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 ### Pruebas
 
 - **Las demás pruebas E2E bloquean el service worker**, porque impediría simular las respuestas del servidor.
+
+## Fase 8
+
+### Contenedores
+
+- **Solo se despliega en un VPS.** La opción de Vercel se descartó. La web sigue llamando a la ruta relativa `/api`, así que podría añadirse sin tocar el código.
+- **Caddy delante, para HTTPS.** Pide y renueva el certificado solo, algo que con Nginx necesita otra herramienta y una tarea programada. Se puede quitar si el servidor ya tiene su proxy. Nginx sigue sirviendo la web y `/api`, como pedía la especificación.
+- **Solo Caddy se abre a internet.** Nginx se publica en `127.0.0.1`, para quien use su propio proxy, y la API y PostgreSQL en ningún puerto.
+- **La API y Nginx corren sin privilegios.** Las imágenes no llevan herramientas de compilación ni código fuente.
+- **Las migraciones son un servicio aparte** que solo se ejecuta al pedirlo.
+- **Los logs de cada contenedor se limitan a 30 MB**, para no llenar el disco.
+
+### Red
+
+- **La API confía en dos proxies**, Caddy y Nginx, para saber la IP de cada teléfono. Una IP inventada en la cabecera no sirve para saltarse el límite de peticiones.
+
+### Respaldos
+
+- **Al restaurar, todos los productos reciben una versión nueva**, basada en la hora en milisegundos. Así siempre supera a la última que vio cualquier teléfono, aunque se haya perdido la base de datos anterior.
+- **La restauración es todo o nada** y hace antes un respaldo de lo que haya.
+- **Se guardan 30 días** en el propio servidor. Copiarlos fuera es una tarea manual, documentada.

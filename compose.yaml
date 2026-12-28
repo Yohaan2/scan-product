@@ -1,0 +1,86 @@
+# Production: the whole app on one server, configured in `.env`.
+# Development uses `compose.dev.yaml`.
+name: product-scan
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    # Without a limit, logs end up filling the disk.
+    options: { max-size: 10m, max-file: '3' }
+
+x-database-url: &database-url postgres://product_scan:${POSTGRES_PASSWORD:?Set it in .env}@db:5432/product_scan
+
+services:
+  db:
+    <<: *service
+    image: postgres:18-alpine
+    # No `ports`: only the other containers can reach it.
+    environment:
+      POSTGRES_USER: product_scan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
+      POSTGRES_DB: product_scan
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U product_scan -d product_scan
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 1s
+
+  # Runs only when asked: `docker compose run --rm migrate`
+  migrate:
+    image: product-scan-api
+    build: { context: ., target: api }
+    profiles: [tools]
+    command: [node, dist/migrate.js]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *service
+    image: product-scan-api
+    build: { context: ., target: api }
+    environment:
+      DATABASE_URL: *database-url
+      APP_ACCESS_KEY: ${APP_ACCESS_KEY:-}
+      EXCHANGE_RATE_PROVIDER: ${EXCHANGE_RATE_PROVIDER:-http}
+      # The one that handles HTTPS, and Nginx.
+      TRUST_PROXY_HOPS: 2
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *service
+    image: product-scan-web
+    build: { context: ., target: web }
+    ports:
+      - 127.0.0.1:${WEB_PORT:-8080}:8080
+    depends_on:
+      api: { condition: service_healthy }
+
+  # Optional, for servers that already have a proxy with HTTPS.
+  https:
+    <<: *service
+    image: caddy:2-alpine
+    profiles: [https]
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      web: { condition: service_healthy }
+
+volumes:
+  data:
+  certificates:

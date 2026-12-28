@@ -6,7 +6,7 @@ PWA para registrar y consultar productos por código de barras, también sin con
 
 - Node.js 22.18 o posterior
 - pnpm 11
-- Docker, para la base de datos
+- Docker, para la base de datos y para publicar la app
 
 ## Primeros pasos
 
@@ -71,4 +71,24 @@ Para probar el modo avión, espera unos segundos tras la primera carga: la app d
 
 Qué revisar: [docs/pruebas-manuales.md](docs/pruebas-manuales.md).
 
-Las decisiones tomadas están en [docs/decisiones.md](docs/decisiones.md).
+## Publicar la app
+
+La guía completa está en [docs/despliegue.md](docs/despliegue.md). Incluye actualizaciones, respaldos y cómo restaurarlos.
+
+En resumen, en un VPS con Docker y un dominio que apunte a él:
+
+```sh
+cp .env.example .env   # y completa DOMAIN, POSTGRES_PASSWORD y APP_ACCESS_KEY
+docker compose build
+docker compose run --rm migrate
+docker compose up -d --wait
+```
+
+## Cómo está organizado
+
+- `apps/web`: la app. Guarda todo en el teléfono y sincroniza cuando hay conexión.
+- `apps/api`: recibe los cambios de cada teléfono, los reparte a los demás y consulta la tasa del dólar.
+- `packages/shared`: el contrato entre ambas y las reglas de dinero y códigos de barras.
+- `docs`: [decisiones tomadas](docs/decisiones.md), [despliegue](docs/despliegue.md) y [pruebas manuales](docs/pruebas-manuales.md).
+
+La configuración de desarrollo está en `apps/api/.env.example` y la de producción en `.env.example`.

@@ -76,3 +76,14 @@ Cómo abrirla: "Probar la app instalada y sin conexión" en el [README](../READM
 - [ ] En iPhone, la cámara funciona dentro de la app instalada. Puede volver a pedir permiso cada vez que se abre.
 - [ ] El número del código no aparece como un enlace de teléfono en iPhone.
 - [ ] Al publicar una versión nueva aparece "Hay una versión nueva", y "Actualizar" la abre sin perder datos.
+
+## Fase 8: app publicada
+
+Después de seguir [despliegue.md](despliegue.md), con el dominio real:
+
+- [ ] `https://<dominio>/api/health` responde `{"status":"ok"}`, sin avisos de certificado.
+- [ ] Un teléfono nuevo pide la clave una vez y baja los productos.
+- [ ] Dos teléfonos en redes distintas, uno por wifi y otro con datos móviles, comparten un producto nuevo.
+- [ ] Repite aquí, en Android y en iPhone, las listas de las fases 3 y 7.
+- [ ] `scripts/backup.sh` crea un archivo en `backups/`, y la tarea de cada noche también.
+- [ ] Desde otro equipo, el puerto 5432 del servidor no responde.

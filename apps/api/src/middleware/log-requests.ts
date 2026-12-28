@@ -6,6 +6,8 @@ import { pinoHttp } from 'pino-http';
 export function logRequests(logger: Logger): RequestHandler {
   return pinoHttp({
     logger,
+    // Docker asks every few seconds. When it fails, the route logs the reason.
+    autoLogging: { ignore: ({ url }) => url === '/api/health' },
     serializers: {
       req: ({ id, method, url }: { id: unknown; method: string; url: string }) => ({
         id,
