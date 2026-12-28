@@ -1,3 +1,4 @@
+import { ACCESS_KEY_PATTERN } from '@product-scan/shared';
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -6,8 +7,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   APP_ACCESS_KEY: z
     .string()
-    // It travels in a header, which only takes plain characters.
-    .regex(/^([\x21-\x7e]{12,})?$/, 'must have at least 12 characters, without spaces or accents')
+    .refine(
+      (key) => key === '' || ACCESS_KEY_PATTERN.test(key),
+      'must have at least 12 characters, without spaces or accents',
+    )
     .default(''),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),

@@ -95,3 +95,23 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 ### Pendiente
 
 - **Al restaurar un respaldo (fase 8)** hay que subir todas las versiones por encima de las que ya vieron los teléfonos. Si no, dejarían de recibir cambios.
+
+## Fase 5
+
+### Sincronización en el teléfono
+
+- **Un solo temporizador decide el próximo intento**: 3 segundos tras guardar, 1 minuto si todo va bien y, si falla, 5, 10, 20… hasta 5 minutos. Volver a la app, recuperar la conexión o pulsar "Sincronizar ahora" lo intenta de inmediato.
+- **En segundo plano no se sincroniza.** Lo pendiente se sube al volver a abrir la app.
+- **Con la app abierta en dos pestañas, solo sincroniza una.**
+- **Con una clave incorrecta se reintenta cada 5 minutos**, no antes, y de inmediato al guardar otra.
+- **Si el servidor fusiona un producto y cambia su `id`, el anterior sigue funcionando.** Así, una ficha o un formulario que estuviera abierto no se pierde.
+- **Un producto en conflicto conserva lo que se escribió**, solo en ese teléfono, hasta corregir el código. Mientras tanto, escanear ese código abre el producto que lo tiene de verdad.
+
+### Indicador de estado
+
+- **"Sincronizando" solo aparece si hay algo que subir o falta el primer catálogo.** La revisión de cada minuto no lo muestra, para que no parpadee.
+- **Al tocarlo se abre Ajustes**, donde están los detalles y los códigos por corregir.
+
+### Pruebas
+
+- **Las pruebas E2E de sincronización usan la API y PostgreSQL reales**, con una base propia (`product_scan_e2e`) que se vacía al empezar.

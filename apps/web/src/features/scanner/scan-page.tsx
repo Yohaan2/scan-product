@@ -6,6 +6,7 @@ import { Button } from '../../shared/components/button.tsx';
 import { Icon } from '../../shared/components/icon.tsx';
 import { Page } from '../../shared/components/page.tsx';
 import { useToast } from '../../shared/toast-context.ts';
+import { MissingCatalogNotice } from '../sync/missing-catalog-notice.tsx';
 import { CameraScanner } from './camera-scanner.tsx';
 import { ManualCodeForm } from './manual-code-form.tsx';
 import { useOpenBarcode } from './use-open-barcode.ts';
@@ -45,6 +46,7 @@ export function ScanPage() {
         </div>
       }
     >
+      <MissingCatalogNotice />
       {isTyping ? (
         <ManualCodeForm onSubmit={(code) => void open(code)} />
       ) : (

@@ -1,6 +1,7 @@
 import type { ProductInput } from '@product-scan/shared';
 import { toSearchText } from '../shared/search-text.ts';
 import { db, type LocalProduct } from './database.ts';
+import { getMeta, mergedIdKey } from './meta-repository.ts';
 
 export type SaveResult =
   | { status: 'saved'; product: LocalProduct }
@@ -16,14 +17,19 @@ export interface ProductFilter {
 
 const isActive = (product: LocalProduct): boolean => product.deletedAt === null;
 
+/** A product in conflict has a code that belongs to another one, which is the one to find. */
+const ownsBarcode = (product: LocalProduct): boolean =>
+  isActive(product) && product.syncStatus !== 'conflict';
+
+/** Also finds a product that got another id when it was merged with the one on the server. */
 export async function getProduct(id: string): Promise<LocalProduct | undefined> {
-  const product = await db.products.get(id);
+  const product = await db.products.get((await getMeta(mergedIdKey(id))) ?? id);
   return product !== undefined && isActive(product) ? product : undefined;
 }
 
 /** Expects a barcode that is already normalized. */
 export function findProductByBarcode(barcode: string): Promise<LocalProduct | undefined> {
-  return db.products.where('barcode').equals(barcode).filter(isActive).first();
+  return db.products.where('barcode').equals(barcode).filter(ownsBarcode).first();
 }
 
 /** Active products in alphabetical order. Every word of the search must match. */
@@ -75,11 +81,11 @@ export function createProduct(input: ProductInput): Promise<SaveResult> {
 }
 
 export function updateProduct(id: string, input: ProductInput): Promise<SaveResult> {
-  return db.transaction('rw', db.products, async () => {
+  return db.transaction('rw', db.products, db.meta, async () => {
     const current = await getProduct(id);
     if (current === undefined) return { status: 'missing' };
 
-    const duplicate = await findDuplicate(input.barcode, id);
+    const duplicate = await findDuplicate(input.barcode, current.id);
     if (duplicate !== undefined) return { status: 'duplicate', product: duplicate };
 
     const product: LocalProduct = {
@@ -96,7 +102,7 @@ export function updateProduct(id: string, input: ProductInput): Promise<SaveResu
 
 /** Keeps the row marked as deleted, so that the deletion reaches the other phones. */
 export function deleteProduct(id: string): Promise<void> {
-  return db.transaction('rw', db.products, async () => {
+  return db.transaction('rw', db.products, db.meta, async () => {
     const current = await getProduct(id);
     if (current === undefined) return;
 
@@ -113,7 +119,7 @@ async function findDuplicate(
   return db.products
     .where('barcode')
     .equals(barcode)
-    .filter((product) => isActive(product) && product.id !== exceptId)
+    .filter((product) => ownsBarcode(product) && product.id !== exceptId)
     .first();
 }
 

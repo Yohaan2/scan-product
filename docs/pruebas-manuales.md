@@ -32,3 +32,12 @@ Lo que las pruebas automáticas no pueden comprobar. Repite cada lista en **Chro
 - [ ] "Escanear" dentro del registro rellena el código y conserva lo ya escrito.
 - [ ] "Guardar y escanear otro" vuelve a la cámara, lista para el siguiente producto.
 - [ ] Los campos no provocan zoom en iPhone y el teclado de precio es numérico.
+
+## Fase 5: sincronización
+
+Con `pnpm db:up`, `pnpm dev:api` y `pnpm dev:phone` en marcha, y dos teléfonos:
+
+- [ ] Un producto registrado en uno aparece en el otro en un minuto, o al pulsar "Sincronizar ahora".
+- [ ] En modo avión, registrar un producto muestra "Sin conexión, 1 por subir".
+- [ ] Al quitar el modo avión cambia solo a "Al día", sin tocar nada.
+- [ ] Al volver a la app después de un rato se actualiza sola.

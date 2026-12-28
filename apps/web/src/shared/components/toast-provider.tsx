@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ToastContext, type ShowToast } from '../toast-context.ts';
-import { Notice, type NoticeTone } from './notice.tsx';
+import type { NoticeTone } from './notice-styles.ts';
+import { Notice } from './notice.tsx';
 
 const VISIBLE_MS = 3500;
 

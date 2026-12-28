@@ -1,5 +1,5 @@
 import { createContext, use } from 'react';
-import type { NoticeTone } from './components/notice.tsx';
+import type { NoticeTone } from './components/notice-styles.ts';
 
 export type ShowToast = (message: string, tone?: NoticeTone) => void;
 

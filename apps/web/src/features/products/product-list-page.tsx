@@ -3,8 +3,10 @@ import type { LocalProduct } from '../../db/database.ts';
 import { buttonStyles } from '../../shared/components/button-styles.ts';
 import { EmptyState } from '../../shared/components/empty-state.tsx';
 import { Icon } from '../../shared/components/icon.tsx';
+import { Notice } from '../../shared/components/notice.tsx';
 import { Page } from '../../shared/components/page.tsx';
 import { SearchInput } from '../../shared/components/search-input.tsx';
+import { MissingCatalogNotice } from '../sync/missing-catalog-notice.tsx';
 import { formatPriceWithUnit } from './price-label.ts';
 import { useListFilter } from './use-list-filter.ts';
 import { useProductList } from './use-products.ts';
@@ -24,6 +26,7 @@ export function ProductListPage() {
         </Link>
       }
     >
+      <MissingCatalogNotice />
       <SearchInput label="Buscar por nombre o código" value={search} onChange={setSearch} />
       <button
         type="button"
@@ -69,6 +72,9 @@ function ProductRow({ product }: { product: LocalProduct }) {
         <span className="text-sm wrap-anywhere text-text-muted">
           {product.barcode ?? 'Sin código'}
         </span>
+        {product.syncStatus === 'conflict' && (
+          <Notice tone="danger">Código repetido: hay que corregirlo</Notice>
+        )}
       </Link>
     </li>
   );

@@ -18,7 +18,7 @@ pnpm check
 
 Para abrir la app en desarrollo: `pnpm dev`.
 
-Para la API, la primera vez copia la configuración y crea las tablas:
+Sin la API, la app funciona y avisa de que no pudo sincronizar. Para usarla, la primera vez copia la configuración y crea las tablas:
 
 ```sh
 cp apps/api/.env.example apps/api/.env
@@ -40,7 +40,7 @@ Queda en `http://localhost:3000`; `GET /api/health` responde `{"status":"ok"}` s
 | `pnpm typecheck`  | Comprueba los tipos                                                 |
 | `pnpm lint`       | Revisa el código con ESLint                                         |
 | `pnpm test`       | Ejecuta los tests unitarios y de integración; necesita `pnpm db:up` |
-| `pnpm test:e2e`   | Prueba la app completa en Chromium y WebKit                         |
+| `pnpm test:e2e`   | Prueba la app completa en Chromium y WebKit; necesita `pnpm db:up`  |
 | `pnpm format`     | Da formato con Prettier                                             |
 
 La primera vez, `pnpm test:e2e` necesita los navegadores de prueba: `pnpm --filter @product-scan/web exec playwright install chromium webkit`.

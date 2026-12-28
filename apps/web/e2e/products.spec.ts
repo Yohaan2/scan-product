@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 async function registerWithoutBarcode(page: Page, name: string, price: string): Promise<void> {
   await page.goto('/productos/nuevo?sinCodigo=1');

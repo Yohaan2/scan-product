@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { LocalProduct } from '../../db/database.ts';
 import {
+  findProductByBarcode,
   getProduct,
   hasSameNameWithoutBarcode,
   listProducts,
@@ -37,5 +38,13 @@ export function useRepeatedName(name: string, exceptId: string | undefined): boo
     async () => name.trim() !== '' && (await hasSameNameWithoutBarcode(name, exceptId)),
     [name, exceptId],
     false,
+  );
+}
+
+/** The product that has the barcode another one wanted. Undefined when it is not known. */
+export function useBarcodeOwner(barcode: string | null): LocalProduct | undefined {
+  return useLiveQuery(
+    () => (barcode === null ? undefined : findProductByBarcode(barcode)),
+    [barcode],
   );
 }

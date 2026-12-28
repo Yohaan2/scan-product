@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../../shared/components/confirm-dialog.tsx';
 import { Icon } from '../../shared/components/icon.tsx';
 import { Page } from '../../shared/components/page.tsx';
 import { useToast } from '../../shared/toast-context.ts';
+import { ConflictNotice } from './conflict-notice.tsx';
 import { UNIT_LABELS } from './price-label.ts';
 import { ProductNotFound } from './product-not-found.tsx';
 import { useProduct } from './use-products.ts';
@@ -66,6 +67,7 @@ function ProductDetails({ product }: { product: LocalProduct }) {
         </>
       }
     >
+      {product.syncStatus === 'conflict' && <ConflictNotice product={product} />}
       <article className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
         <h2 className="text-2xl font-bold wrap-anywhere">{product.name}</h2>
         <p className="text-accent">
