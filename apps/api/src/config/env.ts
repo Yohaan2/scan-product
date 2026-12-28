@@ -1,0 +1,48 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  APP_ACCESS_KEY: z
+    .string()
+    // It travels in a header, which only takes plain characters.
+    .regex(/^([\x21-\x7e]{12,})?$/, 'must have at least 12 characters, without spaces or accents')
+    .default(''),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
+  LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent']).default('info'),
+});
+
+export interface Config {
+  isProduction: boolean;
+  databaseUrl: string;
+  port: number;
+  /** Null when the API does not ask for a key. */
+  accessKey: string | null;
+  trustProxyHops: number;
+  rateLimitPerMinute: number;
+  logLevel: string;
+}
+
+/** Throws with every problem at once. It never includes the values, which may be secret. */
+export function loadConfig(env: NodeJS.ProcessEnv): Config {
+  const result = envSchema.safeParse(env);
+  if (!result.success) {
+    const problems = result.error.issues.map(
+      (issue) => `  ${issue.path.join('.')}: ${issue.message}`,
+    );
+    throw new Error(`Invalid environment variables:\n${problems.join('\n')}`);
+  }
+
+  const values = result.data;
+  return {
+    isProduction: values.NODE_ENV === 'production',
+    databaseUrl: values.DATABASE_URL,
+    port: values.PORT,
+    accessKey: values.APP_ACCESS_KEY === '' ? null : values.APP_ACCESS_KEY,
+    trustProxyHops: values.TRUST_PROXY_HOPS,
+    rateLimitPerMinute: values.RATE_LIMIT_PER_MINUTE,
+    logLevel: values.LOG_LEVEL,
+  };
+}

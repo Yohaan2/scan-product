@@ -9,6 +9,10 @@
   "scripts": {
     "dev": "pnpm --filter @product-scan/web dev",
     "dev:phone": "pnpm --filter @product-scan/web dev:phone",
+    "dev:api": "pnpm --filter @product-scan/api dev",
+    "db:up": "docker compose -f compose.dev.yaml up -d --wait",
+    "db:down": "docker compose -f compose.dev.yaml down",
+    "db:migrate": "pnpm --filter @product-scan/api db:migrate",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",

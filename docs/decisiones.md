@@ -69,3 +69,29 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 
 - **Las pruebas automáticas usan el lector real** sobre un código de barras dibujado en un vídeo simulado, sin cámara.
 - **Las pruebas con vídeo solo corren en Chromium.** El WebKit de Playwright para Windows no incluye cámara. En él se comprobó que el lector decodifica imágenes, pero Safari hay que probarlo en un iPhone.
+
+## Fase 4
+
+### Herramientas
+
+- **PostgreSQL 18 en Docker, en el puerto 54329**, solo accesible desde el propio equipo. Se evita el 5432 porque suele estar ocupado por otros proyectos.
+- **Drizzle 0.45**, la última estable; la 1.0 todavía es candidata.
+- **Los tests de integración usan otra base de datos**, `product_scan_test`, que se crea sola. Nunca tocan la de desarrollo.
+- **En desarrollo, Node ejecuta TypeScript directamente.** Para producción, Vite genera `dist/` con el código de `packages/shared` incluido.
+
+### Sincronización
+
+- **Reenviar un cambio ya guardado responde lo mismo y no crea otra versión**, incluso si el reloj del teléfono está adelantado. En ese caso la fecha limitada cambia en cada intento, así que se compara el contenido.
+- **Los cambios de una petición se aplican del más antiguo al más reciente**, no en el orden en que llegan. Así, borrar un producto y registrar otro con el mismo código funciona en una sola sincronización.
+- **Una edición más reciente que un borrado recupera el producto.** Es la misma regla de siempre: gana el último cambio.
+- **Un producto creado y borrado sin conexión también se envía** y queda en el servidor como borrado.
+
+### Seguridad
+
+- **`APP_ACCESS_KEY` necesita al menos 12 caracteres**, sin espacios ni acentos, porque viaja en una cabecera HTTP.
+- **300 peticiones por minuto y dirección IP**, configurable. Los teléfonos de un mismo wifi comparten ese límite.
+- **Los logs no guardan cabeceras**, para que la clave no aparezca en ellos.
+
+### Pendiente
+
+- **Al restaurar un respaldo (fase 8)** hay que subir todas las versiones por encima de las que ya vieron los teléfonos. Si no, dejarían de recibir cambios.

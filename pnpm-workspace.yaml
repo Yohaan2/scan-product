@@ -3,11 +3,17 @@ packages:
   - packages/*
 
 catalog:
+  '@types/node': ^22.20.0
   # typescript-eslint does not support TypeScript 6.1 or later yet.
   typescript: ~6.0.3
+  vite: ^8.4.6
   vitest: ^5.1.2
   zod: ^4.6.7
 
 engineStrict: true
+
+allowBuilds:
+  # Only checks its own binary, which already comes as an optional dependency.
+  esbuild: false
 
 minimumReleaseAgeStrict: true

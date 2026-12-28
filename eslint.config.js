@@ -37,4 +37,23 @@ export default defineConfig(
       ],
     },
   },
+  {
+    // Routes speak HTTP, services decide and repositories talk to the database.
+    files: ['apps/api/src/modules/**/*-routes.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { patterns: ['drizzle-orm*', 'pg', '**/db/*', '**/*-repository.ts'] },
+      ],
+    },
+  },
+  {
+    files: ['apps/api/src/modules/**/*-service.ts', 'apps/api/src/modules/**/*-repository.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { patterns: ['express*', '**/middleware/*'] },
+      ],
+    },
+  },
 );
