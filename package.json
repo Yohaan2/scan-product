@@ -7,9 +7,12 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "dev": "pnpm --filter @product-scan/web dev",
+    "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",
     "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @product-scan/web test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm run \"/^(typecheck|lint|test|format:check)$/\""
@@ -17,6 +20,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.3",
     "typescript": "catalog:",
     "typescript-eslint": "^8.77.0"

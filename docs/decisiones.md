@@ -32,3 +32,25 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 - **Hasta 200 cambios por petición de sincronización.** Si hay más pendientes, el cliente envía varios lotes.
 - **Una descripción vacía se guarda como `null`.**
 - **No se acepta el carácter NUL** en los textos: PostgreSQL lo rechaza y un solo producto así bloquearía la sincronización.
+
+## Fase 2
+
+### Herramientas
+
+- **React Router 7, no 8.** La 8 exige Node 22.22 o posterior y el equipo de desarrollo tiene 22.20. Lo que se usa aquí es igual en ambas.
+- **Sin `jsdom` ni Testing Library.** La capa de datos se prueba con Vitest y un IndexedDB simulado; la interfaz, con Playwright en Chromium y WebKit, que se parecen más a los teléfonos reales.
+- **ESLint impide que un componente importe Dexie o use `fetch`.** Solo pueden hacerlo los hooks y los repositorios.
+
+### Productos
+
+- **Un código repetido no se guarda** en el mismo teléfono: se avisa y se enlaza al producto que ya lo tiene.
+- **Una edición siempre queda con fecha posterior a la versión que modificó**, aunque el reloj del teléfono esté atrasado. Si no, al sincronizar se perdería.
+- **Eliminar solo marca el producto como borrado**, para que la eliminación llegue a los demás teléfonos.
+- **El precio vacío no equivale a cero.** Si se olvida, el formulario lo pide; para guardar cero hay que escribirlo.
+- **La forma de venta se puede elegir en cualquier producto**, tenga código o no.
+
+### Pantallas
+
+- **La búsqueda y el filtro se guardan en la URL**, para encontrar la misma lista al volver de una ficha.
+- **"Escribir código" abre el teclado numérico.** Un Code 128 con letras se busca desde la lista de productos.
+- **"Escanear" muestra por ahora solo la entrada manual.** La cámara llega en la fase 3; el equivalente en dólares, en la 6.
