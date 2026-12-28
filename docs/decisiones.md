@@ -1,0 +1,34 @@
+# Decisiones
+
+Lo que la especificación dejaba abierto y cómo se resolvió.
+
+## Fase 1
+
+### Herramientas
+
+- **TypeScript 6.0.3, no 7.** `typescript-eslint` solo admite versiones anteriores a la 6.1. Se podrá subir cuando lo soporte.
+- **pnpm 11.20.0**, fijado en `packageManager`. Es la versión ya instalada en el equipo de desarrollo; la 12 no aporta nada necesario aquí.
+- **Solo se instalan versiones con más de 24 horas publicadas** (`minimumReleaseAgeStrict`), para no recibir un paquete comprometido recién subido. Por eso `typescript-eslint` quedó en 8.77.
+- **`packages/shared` se consume como código fuente**, sin paso de compilación propio.
+- **Prettier** da el formato y ESLint revisa el código con reglas basadas en tipos.
+
+### Códigos de barras
+
+- **Un código de 12 dígitos con verificador válido siempre pasa a 13**, aunque se haya leído como Code 128. La API normaliza sin conocer el formato, así que el resultado no puede depender de él; de lo contrario, el teléfono y el servidor guardarían códigos distintos.
+- **Un UPC-E de 8 dígitos escrito a mano no se expande**, porque sin el formato no se distingue con certeza de un EAN-8. Lo habitual es que aparezca la advertencia de dígito verificador. Hay que escanearlo o escribir el UPC-A completo.
+- **Se quitan todos los espacios**, también los interiores y también en Code 128.
+- **Máximo de 80 caracteres** por código.
+
+### Dinero
+
+- **Los céntimos viajan como enteros de JavaScript**, con un máximo de 15 dígitos (Bs. 9.999.999.999.999,99), que siempre caben sin perder precisión.
+- **La tasa viaja como texto decimal** y la conversión usa enteros `BigInt`, con redondeo del medio céntimo hacia arriba.
+- **Los dólares se muestran como `$ 34,26`**, con los mismos separadores que los bolívares.
+
+### Contrato de la API
+
+- **Fechas siempre en UTC con milisegundos** (`2026-12-28T12:00:00.000Z`), para poder compararlas como texto.
+- **`version` vale 0** hasta que el servidor asigna la primera.
+- **Hasta 200 cambios por petición de sincronización.** Si hay más pendientes, el cliente envía varios lotes.
+- **Una descripción vacía se guarda como `null`.**
+- **No se acepta el carácter NUL** en los textos: PostgreSQL lo rechaza y un solo producto así bloquearía la sincronización.
