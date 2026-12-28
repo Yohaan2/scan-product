@@ -1,11 +1,12 @@
 import { watchPendingChanges } from '../../db/sync-repository.ts';
+import { refreshExchangeRate } from '../exchange-rate/exchange-rate.ts';
 import { createSyncEngine } from './sync-engine.ts';
 import { synchronize } from './synchronize.ts';
 
 /** With the app open in two tabs, only one synchronizes; both see the result in the database. */
 async function synchronizeInOneTab(): Promise<void> {
   await navigator.locks.request('product-scan-sync', { ifAvailable: true }, async (lock) => {
-    if (lock !== null) await synchronize();
+    if (lock !== null) await Promise.all([synchronize(), refreshExchangeRate()]);
   });
 }
 

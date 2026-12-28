@@ -4,7 +4,9 @@ import {
   convertToDollarCents,
   formatBolivars,
   formatDollars,
+  formatRate,
   parseCentsInput,
+  parseRateInput,
 } from './money.ts';
 
 describe('formatting', () => {
@@ -52,9 +54,37 @@ describe('convertToDollarCents', () => {
     [0, '36.5', 0n],
     [1, '2', 1n],
     [1, '2.00000001', 0n],
+    [100000, '949.22260000', 105n],
     [100, '0.00000001', 10_000_000_000n],
     [MAX_PRICE_CENTS, '1', 999_999_999_999_999n],
   ])('converts %i cents at %s', (cents, rate, expected) => {
     expect(convertToDollarCents(cents, rate)).toBe(expected);
+  });
+});
+
+describe('formatRate', () => {
+  it.each([
+    ['949.22260000', '949,2226'],
+    ['1104.41258700', '1.104,412587'],
+    ['36.5', '36,50'],
+    ['100', '100,00'],
+  ])('formats %s as %s', (rate, text) => {
+    expect(formatRate(rate)).toBe(text);
+  });
+});
+
+describe('parseRateInput', () => {
+  it.each([
+    ['949,2226', '949.2226'],
+    [' 949.22 ', '949.22'],
+    ['1.104,41', '1104.41'],
+    ['1104,412', '1104.412'],
+    ['1104', '1104'],
+  ])('reads %j as %s', (input, rate) => {
+    expect(parseRateInput(input)).toBe(rate);
+  });
+
+  it.each(['', 'abc', '1.104', '949,', '1,104.41', '1.10,4', '-5'])('rejects %j', (input) => {
+    expect(parseRateInput(input)).toBeNull();
   });
 });

@@ -6,11 +6,18 @@ import { pino } from 'pino';
 import request from 'supertest';
 import { createApp, type AppConfig } from '../src/app.ts';
 import { createDatabase } from '../src/db/client.ts';
+import type { ExchangeRateProvider } from '../src/modules/exchange-rate/providers/exchange-rate-provider.ts';
+import { createManualRateProvider } from '../src/modules/exchange-rate/providers/manual-rate-provider.ts';
 
-export function buildApp(pool: Pool, config: Partial<AppConfig> = {}): Express {
+export function buildApp(
+  pool: Pool,
+  config: Partial<AppConfig> = {},
+  rateProvider: ExchangeRateProvider = createManualRateProvider(),
+): Express {
   return createApp({
     db: createDatabase(pool),
     config: { accessKey: null, trustProxyHops: 0, rateLimitPerMinute: 10_000, ...config },
+    rateProvider,
     logger: pino({ level: 'silent' }),
   });
 }

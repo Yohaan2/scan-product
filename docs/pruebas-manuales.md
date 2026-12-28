@@ -41,3 +41,12 @@ Con `pnpm db:up`, `pnpm dev:api` y `pnpm dev:phone` en marcha, y dos teléfonos:
 - [ ] En modo avión, registrar un producto muestra "Sin conexión, 1 por subir".
 - [ ] Al quitar el modo avión cambia solo a "Al día", sin tocar nada.
 - [ ] Al volver a la app después de un rato se actualiza sola.
+
+## Fase 6: tasa del dólar
+
+Con la API en marcha y conexión a internet:
+
+- [ ] La ficha muestra el precio en dólares y "Tasa del" con la fecha de hoy o la última publicada.
+- [ ] La tasa de Ajustes coincide con la oficial del día.
+- [ ] En modo avión, la ficha sigue mostrando los dólares con la última tasa y su fecha.
+- [ ] Al día siguiente, tras sincronizar, cambia la fecha. Conviene mirarlo también un fin de semana.

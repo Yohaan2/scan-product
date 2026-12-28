@@ -4,6 +4,7 @@ import {
   bigint,
   check,
   index,
+  numeric,
   pgSequence,
   pgTable,
   text,
@@ -43,6 +44,19 @@ export const products = pgTable(
     check('products_price_not_negative', sql`${table.priceCents} >= 0`),
     check('products_unit_known', sql`${table.unit} in ('unit', 'kg', '100g')`),
   ],
+);
+
+/** Every rate obtained adds a row. The last one is the current one. */
+export const exchangeRates = pgTable(
+  'exchange_rates',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    vesPerUsd: numeric('ves_per_usd', { precision: 18, scale: 8 }).notNull(),
+    source: text('source').notNull(),
+    effectiveAt: moment('effective_at').notNull(),
+    fetchedAt: moment('fetched_at').notNull(),
+  },
+  (table) => [check('exchange_rates_rate_positive', sql`${table.vesPerUsd} > 0`)],
 );
 
 export type ProductRow = typeof products.$inferSelect;

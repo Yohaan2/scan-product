@@ -115,3 +115,23 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 ### Pruebas
 
 - **Las pruebas E2E de sincronización usan la API y PostgreSQL reales**, con una base propia (`product_scan_e2e`) que se vacía al empezar.
+
+## Fase 6
+
+### Origen de la tasa
+
+- **Se usa la tasa oficial de [DolarApi](https://ve.dolarapi.com/v1/dolares/oficial)**, el campo `promedio`. No necesita clave. La dirección y el formato de la respuesta están solo en `http-rate-provider.ts`.
+- **`EXCHANGE_RATE_PROVIDER` vale `http` si no se indica**, porque la API ya está definida. Con `manual`, la tasa se escribe en Ajustes.
+- **Una respuesta dudosa se descarta**: otra moneda, otra fuente, sin tasa, tasa de cero o sin fecha. Se sigue usando la última conocida.
+- **Si DolarApi falla, se reintenta como mucho una vez por minuto**, con 5 segundos de espera máxima. Así los teléfonos no se quedan esperando en cada sincronización.
+- **Al pasar de `manual` a `http` la tasa se renueva enseguida**, sin esperar 6 horas. Al revés, se conserva la última hasta escribir otra.
+- **Cada tasa obtenida añade una fila** a `exchange_rates`, unas cuatro al día. Solo se usa la última.
+
+### En el teléfono
+
+- **La tasa llega con la sincronización.** Si solo falla la tasa, los productos se sincronizan igual y el indicador no muestra error: la fecha de la tasa ya avisa.
+- **Los dólares aparecen solo en la ficha**, no en la lista.
+- **La antigüedad se cuenta desde la fecha de la tasa**, no desde que se descargó. Si la tasa oficial no cambia en fin de semana o feriado, se verá resaltada aunque siga vigente.
+- **La fecha se muestra siempre en hora de Venezuela.**
+- **La tasa manual solo se guarda con conexión**, para que sea la misma en todos los teléfonos.
+- **`1.104` se rechaza al escribir la tasa**, porque puede ser mil ciento cuatro o uno con decimales. Se aceptan `1104`, `1.104,41`, `949,22` y `949.22`.

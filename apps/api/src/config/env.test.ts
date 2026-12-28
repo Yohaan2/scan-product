@@ -10,6 +10,7 @@ describe('loadConfig', () => {
       databaseUrl: DATABASE_URL,
       port: 3000,
       accessKey: null,
+      rateProvider: 'http',
       trustProxyHops: 0,
       rateLimitPerMinute: 300,
       logLevel: 'info',
@@ -27,6 +28,7 @@ describe('loadConfig', () => {
     ['APP_ACCESS_KEY', 'corta'],
     ['APP_ACCESS_KEY', 'contraseña-larga'],
     ['TRUST_PROXY_HOPS', '-1'],
+    ['EXCHANGE_RATE_PROVIDER', 'otro'],
   ])('rejects %s=%s and names it', (name, value) => {
     expect(() => loadConfig({ DATABASE_URL, [name]: value })).toThrow(name);
   });

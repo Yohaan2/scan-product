@@ -1,3 +1,4 @@
+import type { ExchangeRateResponse } from '@product-scan/shared';
 import { db } from './database.ts';
 
 interface MetaValues {
@@ -5,6 +6,7 @@ interface MetaValues {
   syncCursor: number;
   lastSyncedAt: string;
   accessKey: string;
+  exchangeRate: ExchangeRateResponse;
   /** Where a product went when the server merged it with another one. */
   [mergedId: `merged:${string}`]: string;
 }

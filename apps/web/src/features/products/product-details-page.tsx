@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../../shared/components/confirm-dialog.tsx';
 import { Icon } from '../../shared/components/icon.tsx';
 import { Page } from '../../shared/components/page.tsx';
 import { useToast } from '../../shared/toast-context.ts';
+import { DollarPrice } from '../exchange-rate/dollar-price.tsx';
 import { ConflictNotice } from './conflict-notice.tsx';
 import { UNIT_LABELS } from './price-label.ts';
 import { ProductNotFound } from './product-not-found.tsx';
@@ -76,6 +77,7 @@ function ProductDetails({ product }: { product: LocalProduct }) {
           </span>
           <span className="text-lg font-semibold">por {UNIT_LABELS[product.unit]}</span>
         </p>
+        <DollarPrice priceCents={product.priceCents} />
         {product.description !== null && (
           <p className="wrap-anywhere whitespace-pre-line">{product.description}</p>
         )}

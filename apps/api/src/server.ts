@@ -2,6 +2,7 @@ import { pino } from 'pino';
 import { createApp } from './app.ts';
 import { loadConfig } from './config/env.ts';
 import { createDatabase, createPool } from './db/client.ts';
+import { createRateProvider } from './modules/exchange-rate/providers/create-rate-provider.ts';
 
 const config = loadConfig(process.env);
 const logger = pino({ level: config.logLevel });
@@ -16,7 +17,12 @@ pool.on('error', (error) => {
   logger.error({ err: error }, 'Idle database connection lost');
 });
 
-const app = createApp({ db: createDatabase(pool), config, logger });
+const app = createApp({
+  db: createDatabase(pool),
+  config,
+  rateProvider: createRateProvider(config.rateProvider),
+  logger,
+});
 const server = app.listen(config.port, (error) => {
   if (error) throw error;
   logger.info({ port: config.port }, 'API ready');

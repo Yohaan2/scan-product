@@ -1,10 +1,12 @@
 import { ACCESS_KEY_PATTERN } from '@product-scan/shared';
 import { z } from 'zod';
+import type { RateProviderKind } from '../modules/exchange-rate/providers/create-rate-provider.ts';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must be a postgres:// URL' }),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  EXCHANGE_RATE_PROVIDER: z.enum(['manual', 'http']).default('http'),
   APP_ACCESS_KEY: z
     .string()
     .refine(
@@ -23,6 +25,7 @@ export interface Config {
   port: number;
   /** Null when the API does not ask for a key. */
   accessKey: string | null;
+  rateProvider: RateProviderKind;
   trustProxyHops: number;
   rateLimitPerMinute: number;
   logLevel: string;
@@ -44,6 +47,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     databaseUrl: values.DATABASE_URL,
     port: values.PORT,
     accessKey: values.APP_ACCESS_KEY === '' ? null : values.APP_ACCESS_KEY,
+    rateProvider: values.EXCHANGE_RATE_PROVIDER,
     trustProxyHops: values.TRUST_PROXY_HOPS,
     rateLimitPerMinute: values.RATE_LIMIT_PER_MINUTE,
     logLevel: values.LOG_LEVEL,

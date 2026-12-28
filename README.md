@@ -28,6 +28,10 @@ pnpm dev:api
 
 Queda en `http://localhost:3000`; `GET /api/health` responde `{"status":"ok"}` si también funciona la base de datos.
 
+Después de actualizar el código, repite `pnpm db:migrate` por si hay tablas nuevas.
+
+La tasa del dólar es la oficial de DolarApi y la consulta solo la API. Para escribirla a mano en Ajustes, pon `EXCHANGE_RATE_PROVIDER=manual` en `apps/api/.env` y reinicia la API.
+
 | Comando           | Qué hace                                                            |
 | ----------------- | ------------------------------------------------------------------- |
 | `pnpm dev`        | Abre la web en modo desarrollo                                      |

@@ -14,8 +14,12 @@ export const exchangeRateSchema = z.object({
   fetchedAt: timestampSchema,
 });
 
-/** `rate` is null until the first rate is saved. */
-export const exchangeRateResponseSchema = z.object({ rate: exchangeRateSchema.nullable() });
+export const exchangeRateResponseSchema = z.object({
+  /** Null until the first rate is saved. */
+  rate: exchangeRateSchema.nullable(),
+  /** False when the server gets the rate by itself. */
+  acceptsManualRate: z.boolean(),
+});
 
 export const manualRateInputSchema = z.object({ vesPerUsd: vesPerUsdSchema });
 
