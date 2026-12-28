@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @product-scan/web dev",
+    "dev:phone": "pnpm --filter @product-scan/web dev:phone",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",

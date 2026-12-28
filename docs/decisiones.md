@@ -53,4 +53,19 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 
 - **La búsqueda y el filtro se guardan en la URL**, para encontrar la misma lista al volver de una ficha.
 - **"Escribir código" abre el teclado numérico.** Un Code 128 con letras se busca desde la lista de productos.
-- **"Escanear" muestra por ahora solo la entrada manual.** La cámara llega en la fase 3; el equivalente en dólares, en la 6.
+
+## Fase 3
+
+### Escáner
+
+- **Los fotogramas sin código no cuentan.** Se acepta con dos lecturas iguales seguidas, aunque entre ellas haya imágenes borrosas; una lectura distinta reinicia la cuenta.
+- **Con varios códigos a la vista gana el más cercano al centro**, que es donde está el marco guía.
+- **El detector nativo se usa si reconoce EAN-13.** Se le piden solo los formatos que admite.
+- **Si el lector falla 15 veces seguidas**, se apaga la cámara y se ofrece escribir el código.
+- **Al escribir el código la cámara se apaga**, para ahorrar batería.
+- **Desde el formulario se escanea sin salir de él**, y no se pierde lo escrito.
+
+### Pruebas
+
+- **Las pruebas automáticas usan el lector real** sobre un código de barras dibujado en un vídeo simulado, sin cámara.
+- **Las pruebas con vídeo solo corren en Chromium.** El WebKit de Playwright para Windows no incluye cámara. En él se comprobó que el lector decodifica imágenes, pero Safari hay que probarlo en un iPhone.

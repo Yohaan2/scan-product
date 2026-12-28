@@ -11,7 +11,8 @@ async function registerWithoutBarcode(page: Page, name: string, price: string): 
 
 test('registers an unknown code and then opens it by either form of the code', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Escribir código').fill('036000291452');
+  await page.getByRole('button', { name: 'Escribir código' }).click();
+  await page.getByLabel('Número bajo las barras').fill('036000291452');
   await page.getByRole('button', { name: 'Buscar' }).click();
 
   await expect(page.getByRole('heading', { name: 'Registrar producto' })).toBeVisible();
@@ -22,7 +23,8 @@ test('registers an unknown code and then opens it by either form of the code', a
   await page.getByRole('button', { name: 'Guardar y escanear otro' }).click();
   await expect(page.getByRole('status')).toContainText('Guardado: Pañuelos');
 
-  await page.getByLabel('Escribir código').fill('0036000291452');
+  await page.getByRole('button', { name: 'Escribir código' }).click();
+  await page.getByLabel('Número bajo las barras').fill('0036000291452');
   await page.getByRole('button', { name: 'Buscar' }).click();
   await expect(page.getByRole('heading', { name: 'Pañuelos' })).toBeVisible();
   await expect(page.getByText('Bs. 1.250,50')).toBeVisible();

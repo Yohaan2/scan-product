@@ -18,13 +18,14 @@ export function ManualCodeForm({ onSubmit }: ManualCodeFormProps) {
       }}
     >
       <label htmlFor="manual-code" className="font-semibold">
-        Escribir código
+        Número bajo las barras
       </label>
       <input
         id="manual-code"
         type="text"
         inputMode="numeric"
         autoComplete="off"
+        autoFocus
         enterKeyHint="search"
         value={code}
         onChange={(event) => {

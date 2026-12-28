@@ -29,4 +29,16 @@ Para abrir la app en desarrollo: `pnpm dev`.
 
 La primera vez, `pnpm test:e2e` necesita los navegadores de prueba: `pnpm --filter @product-scan/web exec playwright install chromium webkit`.
 
+## Probar en un teléfono
+
+La cámara solo abre con HTTPS, así que hay un modo de desarrollo con certificado propio:
+
+1. Conecta el teléfono y el computador a la misma red wifi.
+2. Ejecuta `pnpm dev:phone` y abre en el teléfono la dirección `https://` que aparece como "Network". Si hay varias, usa la del wifi.
+3. El navegador avisará de que el certificado no es de confianza. Es normal: elige continuar.
+
+Si no carga, revisa que el firewall de Windows permita Node.js en redes privadas y prueba a desconectar la VPN, si usas una.
+
+Qué revisar: [docs/pruebas-manuales.md](docs/pruebas-manuales.md).
+
 Las decisiones tomadas están en [docs/decisiones.md](docs/decisiones.md).

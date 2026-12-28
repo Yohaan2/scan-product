@@ -9,6 +9,8 @@ const PATHS = {
   back: 'M15 5l-7 7 7 7',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   alert: 'M12 8v5M12 16.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
+  keyboard: 'M4 7h16v10H4V7ZM7.5 10.5h.01M10.5 10.5h.01M13.5 10.5h.01M16.5 10.5h.01M8.5 14h7',
+  torch: 'M8 4h8v3l-2 3v10h-4V10L8 7V4ZM8 7h8M12 13v2',
   basket: 'M4 10h16l-1.5 9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1L4 10ZM8 10l3-6M16 10l-3-6',
 } as const;
 

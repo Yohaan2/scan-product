@@ -1,0 +1,34 @@
+# Pruebas manuales
+
+Lo que las pruebas automáticas no pueden comprobar. Repite cada lista en **Chrome de Android** y en **Safari de iPhone**. Para abrir la app en el teléfono, sigue "Probar en un teléfono" en el [README](../README.md).
+
+## Fase 3: escáner
+
+### Lectura
+
+- [ ] La primera vez pide permiso y, al aceptarlo, se ve la cámara trasera.
+- [ ] Un producto con EAN-13 se lee en uno o dos segundos y abre el registro con el código puesto.
+- [ ] Tras guardarlo, escanearlo de nuevo abre su ficha sin tocar nada.
+- [ ] El código leído coincide con el número impreso. Un UPC-A, de 12 dígitos, aparece con un cero delante.
+- [ ] Se leen un EAN-8 y un UPC-E, los códigos cortos de envases pequeños, si tienes alguno.
+- [ ] Un código en una superficie curva o brillante se lee, aunque tarde un poco más.
+- [ ] En Android, el teléfono vibra al leer. En iPhone no vibra: Safari no lo permite.
+
+### Cámara
+
+- [ ] La imagen enfoca sola al acercar y alejar el producto.
+- [ ] La linterna aparece si el teléfono la ofrece al navegador, y enciende y apaga.
+- [ ] Al cambiar a otra app se apaga el indicador de cámara; al volver, la cámara se recupera.
+- [ ] Al bloquear y desbloquear el teléfono, la cámara se recupera.
+- [ ] Al ir a Productos o Ajustes se apaga el indicador de cámara.
+
+### Problemas
+
+- [ ] Con el permiso denegado aparece un aviso claro y se puede escribir el código.
+- [ ] Tras activar el permiso en los ajustes, "Reintentar" abre la cámara.
+
+### Formulario
+
+- [ ] "Escanear" dentro del registro rellena el código y conserva lo ya escrito.
+- [ ] "Guardar y escanear otro" vuelve a la cámara, lista para el siguiente producto.
+- [ ] Los campos no provocan zoom en iPhone y el teclado de precio es numérico.
