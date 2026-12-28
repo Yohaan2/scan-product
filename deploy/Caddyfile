@@ -1,4 +1,9 @@
-# Gets the HTTPS certificate and renews it by itself.
+{
+	# Browsers do not say which site they want when the address is an IP, as in a local network.
+	default_sni {$DOMAIN}
+}
+
+# Gets the HTTPS certificate and renews it by itself. For an IP it creates its own.
 {$DOMAIN} {
 	header ?Strict-Transport-Security max-age=31536000
 	reverse_proxy web:8080
