@@ -50,3 +50,29 @@ Con la API en marcha y conexión a internet:
 - [ ] La tasa de Ajustes coincide con la oficial del día.
 - [ ] En modo avión, la ficha sigue mostrando los dólares con la última tasa y su fecha.
 - [ ] Al día siguiente, tras sincronizar, cambia la fecha. Conviene mirarlo también un fin de semana.
+
+## Fase 7: app instalada
+
+Cómo abrirla: "Probar la app instalada y sin conexión" en el [README](../README.md).
+
+### Instalación
+
+- [ ] Android: en Ajustes aparece "Instalar en este dispositivo", y la app queda en la pantalla de inicio con su ícono.
+- [ ] iPhone: los pasos de Ajustes coinciden con lo que muestra Safari.
+- [ ] iPhone: la app instalada baja los productos al abrirla con internet y, si hay clave, la pide una vez.
+- [ ] Se abre a pantalla completa, sin barra del navegador, y nada queda bajo la cámara frontal ni la barra inferior.
+- [ ] La tarjeta de instalar no aparece dentro de la app instalada.
+
+### En modo avión, con la app instalada y cerrada del todo
+
+- [ ] Abre.
+- [ ] Escanea un producto existente y muestra su ficha.
+- [ ] Registra, edita y elimina.
+- [ ] Al quitar el modo avión, los cambios se suben solos.
+
+### Uso
+
+- [ ] La ficha aparece al instante después de escanear.
+- [ ] En iPhone, la cámara funciona dentro de la app instalada. Puede volver a pedir permiso cada vez que se abre.
+- [ ] El número del código no aparece como un enlace de teléfono en iPhone.
+- [ ] Al publicar una versión nueva aparece "Hay una versión nueva", y "Actualizar" la abre sin perder datos.

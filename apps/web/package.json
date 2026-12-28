@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "icons": "node scripts/render-icons.ts"
   },
   "dependencies": {
     "@product-scan/shared": "workspace:*",
@@ -20,8 +21,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.0.0",
-    "zxing-wasm": "3.1.9",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -35,6 +36,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "catalog:"
   }
 }

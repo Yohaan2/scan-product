@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect id="background" width="512" height="512" rx="112" fill="#cdc1f7" />
+  <g id="glyph" fill="none" stroke="#2e2a3d" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 184v-32a40 40 0 0 1 40-40h32M328 112h32a40 40 0 0 1 40 40v32M400 328v32a40 40 0 0 1-40 40h-32M184 400h-32a40 40 0 0 1-40-40v-32" />
+    <path stroke="#6b54c0" d="M184 196v120M232 196v120M280 196v120M328 196v120" />
+  </g>
+</svg>

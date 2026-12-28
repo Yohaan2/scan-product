@@ -135,3 +135,33 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 - **La fecha se muestra siempre en hora de Venezuela.**
 - **La tasa manual solo se guarda con conexión**, para que sea la misma en todos los teléfonos.
 - **`1.104` se rechaza al escribir la tasa**, porque puede ser mil ciento cuatro o uno con decimales. Se aceptan `1104`, `1.104,41`, `949,22` y `949.22`.
+
+## Fase 7
+
+### Sin conexión
+
+- **La primera visita guarda toda la app, 1,6 MB**, incluido el lector de códigos aunque no se haya abierto la cámara. Empieza cuando la primera pantalla ya cargó, para no frenarla.
+- **Las respuestas de `/api` nunca se guardan ahí.** Los productos y la tasa están en IndexedDB.
+- **En desarrollo no hay service worker**, porque serviría archivos viejos.
+
+### Versiones nuevas
+
+- **`vite-plugin-pwa` genera el service worker, pero el registro es propio** (`app-update.ts`). El cliente del plugin recarga todas las pestañas abiertas, también una a mitad de un registro, y no recarga si la app seguía abierta desde la primera visita.
+- **El aviso se esconde en Registrar y Editar** y aparece al salir. Nada se recarga sin pulsar "Actualizar".
+- **Se busca una versión nueva al abrir la app, al volver a ella y cada hora.**
+
+### Instalación
+
+- **La invitación a instalar está en Productos** y se puede quitar con "Ahora no". Las instrucciones quedan siempre en Ajustes, hasta instalarla.
+- **En iPhone la app instalada no comparte datos con Safari.** Empieza vacía, baja los productos y pide otra vez la clave. Por eso se avisa si hay cambios por subir antes de instalarla.
+- **Si Android no ofrece el botón**, se explica cómo hacerlo desde el menú del navegador.
+- **Los íconos PNG salen de `public/icon.svg`** con `pnpm --filter @product-scan/web icons`, y se guardan en el repositorio.
+
+### Rendimiento
+
+- **JavaScript inicial: 164 KB gzip**, sin contar el lector. Una prueba falla si llega a 200.
+- **La ficha se ve en 50 ms de mediana y 95 ms como máximo** desde que se acepta el código. Se midió 20 veces en Chromium con 100 productos y el procesador limitado a una cuarta parte. Falta comprobarlo en un teléfono real.
+
+### Pruebas
+
+- **Las demás pruebas E2E bloquean el service worker**, porque impediría simular las respuestas del servidor.

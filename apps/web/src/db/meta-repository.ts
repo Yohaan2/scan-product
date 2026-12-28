@@ -7,6 +7,7 @@ interface MetaValues {
   lastSyncedAt: string;
   accessKey: string;
   exchangeRate: ExchangeRateResponse;
+  installNoticeDismissed: boolean;
   /** Where a product went when the server merged it with another one. */
   [mergedId: `merged:${string}`]: string;
 }

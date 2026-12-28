@@ -13,7 +13,12 @@ export default defineConfig<TestOptions>({
   timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
-  use: { baseURL: WEB_URL, trace: 'retain-on-failure' },
+  use: {
+    baseURL: WEB_URL,
+    trace: 'retain-on-failure',
+    // It would answer before the tests can simulate the server. `pwa.spec.ts` turns it on.
+    serviceWorkers: 'block',
+  },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] } },
     { name: 'iphone', use: { ...devices['iPhone 15'] } },

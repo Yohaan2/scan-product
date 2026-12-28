@@ -6,6 +6,7 @@ import { Icon } from '../../shared/components/icon.tsx';
 import { Notice } from '../../shared/components/notice.tsx';
 import { Page } from '../../shared/components/page.tsx';
 import { SearchInput } from '../../shared/components/search-input.tsx';
+import { InstallNotice } from '../pwa/install-notice.tsx';
 import { MissingCatalogNotice } from '../sync/missing-catalog-notice.tsx';
 import { formatPriceWithUnit } from './price-label.ts';
 import { useListFilter } from './use-list-filter.ts';
@@ -27,6 +28,7 @@ export function ProductListPage() {
       }
     >
       <MissingCatalogNotice />
+      <InstallNotice />
       <SearchInput label="Buscar por nombre o código" value={search} onChange={setSearch} />
       <button
         type="button"

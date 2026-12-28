@@ -40,6 +40,7 @@ La tasa del dólar es la oficial de DolarApi y la consulta solo la API. Para esc
 | `pnpm db:down`    | Lo detiene sin borrar los datos                                     |
 | `pnpm db:migrate` | Aplica las migraciones pendientes                                   |
 | `pnpm build`      | Genera la versión de producción                                     |
+| `pnpm preview`    | Genera esa versión y la abre en `http://localhost:4173`             |
 | `pnpm check`      | Tipos, lint, tests y formato, en paralelo                           |
 | `pnpm typecheck`  | Comprueba los tipos                                                 |
 | `pnpm lint`       | Revisa el código con ESLint                                         |
@@ -58,6 +59,15 @@ La cámara solo abre con HTTPS, así que hay un modo de desarrollo con certifica
 3. El navegador avisará de que el certificado no es de confianza. Es normal: elige continuar.
 
 Si no carga, revisa que el firewall de Windows permita Node.js en redes privadas y prueba a desconectar la VPN, si usas una.
+
+### Probar la app instalada y sin conexión
+
+El modo de desarrollo no guarda la app en el teléfono; hay que usar la versión de producción. Además, los navegadores no instalan una app con un certificado propio, así que cada teléfono necesita otro camino:
+
+- **Android, por USB:** ejecuta `pnpm dev:api` y `pnpm preview`. Activa la depuración USB en el teléfono, abre `chrome://inspect/#devices` en el Chrome del computador, pulsa "Port forwarding" y reenvía el puerto `4173` a `localhost:4173`. En el teléfono, abre `http://localhost:4173`.
+- **iPhone:** necesita un certificado válido, así que se prueba con la app ya desplegada.
+
+Para probar el modo avión, espera unos segundos tras la primera carga: la app descarga 1,6 MB para funcionar sin conexión.
 
 Qué revisar: [docs/pruebas-manuales.md](docs/pruebas-manuales.md).
 
