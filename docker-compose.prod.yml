@@ -1,26 +1,44 @@
 # Escáner de productos. Vive en su propia carpeta (/opt/escaner) y su propio proyecto.
-# No publica ningún puerto: solo se llega a través del Nginx que ya tienes.
+# Su Caddy recibe también el tráfico de Tribu Dulce, en lugar del Nginx de ese proyecto.
 name: escaner
 
 x-logging: &logging
   driver: json-file
   options:
-    max-size: "10m"
-    max-file: "3"
+    max-size: '10m'
+    max-file: '3'
 
 services:
-  # Nginx interno: archivos de la PWA y proxy de /api hacia escaner-api:3000.
-  # Es el único contenedor que toca la red compartida, por eso lleva un nombre único.
+  # No depende de los demás a propósito: Tribu Dulce debe seguir en pie aunque el escáner falle.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./deploy/vps.Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # los certificados
+    networks: [borde]
+    mem_limit: 128m
+    logging: *logging
+
+  # Caddy interno: archivos de la PWA y proxy de /api hacia escaner-api:3000.
+  # Está en la red compartida, por eso lleva un nombre único.
   escaner-web:
     image: escaner-web:${TAG:-latest}
+    build: { context: ., target: web }
     restart: unless-stopped
+    environment:
+      API_UPSTREAM: escaner-api:3000
     depends_on:
       escaner-api:
         condition: service_healthy
     networks: [app, borde]
     mem_limit: 64m
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/']
       interval: 30s
       timeout: 5s
       retries: 3
@@ -28,20 +46,31 @@ services:
 
   escaner-api:
     image: escaner-api:${TAG:-latest}
+    build: { context: ., target: api }
     restart: unless-stopped
     depends_on:
       escaner-db:
         condition: service_healthy
     environment: &api-env
       NODE_ENV: production
-      PORT: "3000"
+      PORT: '3000'
       DATABASE_URL: postgres://escaner:${POSTGRES_PASSWORD:?falta en .env}@escaner-db:5432/escaner
       APP_ACCESS_KEY: ${APP_ACCESS_KEY:?falta en .env}
-      EXCHANGE_RATE_PROVIDER: ${EXCHANGE_RATE_PROVIDER:-manual}
+      EXCHANGE_RATE_PROVIDER: ${EXCHANGE_RATE_PROVIDER:-http}
+      # El Caddy de entrada y el interno. Sin esto, todos los teléfonos compartirían
+      # el mismo límite de peticiones.
+      TRUST_PROXY_HOPS: '2'
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
     networks: [app, datos]
     mem_limit: 256m
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -49,11 +78,11 @@ services:
     logging: *logging
 
   # Solo corre cuando lo pides:
-  # docker compose -f docker-compose.prod.yml run --rm escaner-migrate
+  # docker compose run --rm escaner-migrate
   escaner-migrate:
     image: escaner-api:${TAG:-latest}
     profiles: [tools]
-    command: ["node", "dist/migrate.js"]
+    command: ['node', 'dist/migrate.js']
     depends_on:
       escaner-db:
         condition: service_healthy
@@ -61,19 +90,19 @@ services:
     networks: [datos]
 
   escaner-db:
-    image: postgres:18-alpine
+    image: postgres:17-alpine
     restart: unless-stopped
-    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20"]
+    command: ['postgres', '-c', 'shared_buffers=64MB', '-c', 'max_connections=20']
     environment:
       POSTGRES_USER: escaner
       POSTGRES_DB: escaner
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta en .env}
     volumes:
-      - escaner-db-data:/var/lib/postgresql # desde la 18 va sin /data
+      - escaner-db-data:/var/lib/postgresql/data
     networks: [datos]
     mem_limit: 256m
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U escaner -d escaner"]
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U escaner -d escaner']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -84,8 +113,9 @@ networks:
   datos:
     internal: true # Postgres sin salida a internet
   borde:
-    external: true # la red donde ya está el Nginx de Tribu Dulce
-    name: ${RED_NGINX:?falta en .env}
+    external: true # la red donde está la app de Tribu Dulce
+    name: ${RED_TRIBU_DULCE:-tribu-dulce_internal}
 
 volumes:
   escaner-db-data:
+  caddy-data:

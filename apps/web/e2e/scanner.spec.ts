@@ -61,7 +61,29 @@ test.describe('with a camera', () => {
     await expect(page.getByLabel('Código de barras')).toHaveValue(UPC_A);
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByLabel('Nombre')).toHaveValue('Pañuelos');
-    expect(await countOpenTracks(page)).toBe(0);
+    await expect.poll(() => countOpenTracks(page)).toBe(0);
+  });
+
+  test('shows the result without waiting for a camera that is slow to turn off', async ({
+    page,
+  }) => {
+    await useFakeCamera(page, UPC_A);
+    await page.addInitScript(() => {
+      // eslint-disable-next-line @typescript-eslint/unbound-method -- called below with its track
+      const stop = MediaStreamTrack.prototype.stop;
+      MediaStreamTrack.prototype.stop = function () {
+        const isResultVisible = document.querySelector('form') !== null;
+        Object.assign(window, { wasResultVisible: isResultVisible });
+        stop.call(this);
+      };
+    });
+    await page.goto('/');
+
+    await expect(page.getByLabel('Código de barras')).toHaveValue(UPC_A);
+    await expect.poll(() => countOpenTracks(page)).toBe(0);
+    expect(await page.evaluate(() => 'wasResultVisible' in window && window.wasResultVisible)).toBe(
+      true,
+    );
   });
 
   test('turns the camera off in the background and when leaving', async ({ page }) => {

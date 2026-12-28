@@ -10,6 +10,9 @@ import {
 } from './camera.ts';
 import { startScanLoop } from './scan-loop.ts';
 
+/** Some phones freeze the page while the camera turns off, so the result is shown first. */
+const CAMERA_OFF_DELAY_MS = 300;
+
 export type ScanProblem = CameraProblem | 'reader';
 
 export type ScanState =
@@ -38,11 +41,19 @@ export function useScanSession(onCode: (reading: Reading) => void) {
     let stream: MediaStream | undefined;
     let stopLoop: (() => void) | undefined;
 
+    function turnCameraOff(): void {
+      if (stream === undefined) return;
+      closeCamera(stream);
+      // By then the element may already show another session.
+      if (video?.srcObject === stream) video.srcObject = null;
+    }
+
     function close(): void {
       isClosed = true;
       stopLoop?.();
-      if (stream !== undefined) closeCamera(stream);
-      if (video !== null) video.srcObject = null;
+      // In the background nobody is waiting, and timers may not run.
+      if (document.visibilityState === 'hidden') turnCameraOff();
+      else setTimeout(turnCameraOff, CAMERA_OFF_DELAY_MS);
     }
 
     function fail(problem: ScanProblem): void {
