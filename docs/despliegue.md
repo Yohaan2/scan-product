@@ -4,6 +4,79 @@ Todo corre en un VPS con Docker: la web, la API, PostgreSQL y el certificado HTT
 
 Elige bien el dominio antes de repartir la app. Cada teléfono guarda sus datos por dirección, así que cambiarla después obliga a instalarla de nuevo.
 
+## En el VPS de Tribu Dulce
+
+El Caddy del escáner recibe el tráfico de los dos dominios, `scaner.tribu-dulce.shop` y `tribu-dulce.shop`, y pide y renueva sus certificados. No hace falta certbot. Se usa `docker-compose.prod.yml`, y las reglas de cada dominio están en `deploy/vps.Caddyfile`.
+
+El Nginx de Tribu Dulce queda encendido pero sin puertos, porque su despliegue automático lo arranca en cada push. De eso se encarga `deploy/tribu-dulce.override.yml`.
+
+En estos comandos, el escáner está en `/opt/escaner` y Tribu Dulce en `/ruta/tribu-dulce`. Cambia la segunda por la ruta real.
+
+### 1. Escáner, sin tocar la tienda
+
+```sh
+git clone https://github.com/Yohaan2/scan-product.git /opt/escaner
+cd /opt/escaner
+cat > .env <<EOF
+COMPOSE_FILE=docker-compose.prod.yml
+RED_TRIBU_DULCE=tribu-dulce_internal
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+APP_ACCESS_KEY=$(openssl rand -hex 8)
+EOF
+chmod 600 .env
+docker network ls | grep _internal   # si el nombre es otro, corrígelo en .env
+free -h                              # memoria libre para compilar
+docker compose build
+docker compose pull caddy escaner-db
+docker compose run --rm escaner-migrate
+docker compose up -d --wait escaner-web
+```
+
+Compilar necesita unos 2 GB entre memoria disponible y swap. Si no los hay, crea antes el swap, para que la tienda no se quede sin memoria:
+
+```sh
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+```
+
+### 2. Cambiar Nginx por Caddy
+
+La tienda deja de responder hasta que Caddy obtiene los certificados, normalmente menos de un minuto. Hazlo a una hora tranquila.
+
+```sh
+cd /ruta/tribu-dulce
+cp /opt/escaner/deploy/tribu-dulce.override.yml docker-compose.override.yml
+docker compose up -d --no-deps nginx && (cd /opt/escaner && docker compose up -d caddy)
+```
+
+Comprueba los dos dominios:
+
+```sh
+curl https://scaner.tribu-dulce.shop/api/health
+curl -I https://tribu-dulce.shop
+```
+
+Si algo falla, mira `docker compose logs caddy` en `/opt/escaner`. Después, quita del cron la línea de `renew.sh`, si existe.
+
+### Volver a Nginx
+
+```sh
+cd /opt/escaner && docker compose stop caddy
+cd /ruta/tribu-dulce && rm docker-compose.override.yml && docker compose up -d --no-deps nginx
+```
+
+Funciona mientras valga el certificado de certbot, hasta el 25 de enero de 2027. Después habría que renovarlo.
+
+### Uso diario
+
+- **No ejecutes `docker compose down` en `/opt/escaner`**: apaga Caddy y, con él, la tienda. Para detener solo el escáner, usa `docker compose stop escaner-web escaner-api`.
+- Para migrar se usa `docker compose run --rm escaner-migrate`, y en los logs los servicios se llaman `escaner-api` y `escaner-web`.
+- Tras cambiar `deploy/vps.Caddyfile`, aplica los cambios con `docker compose up -d --force-recreate caddy`.
+- `scripts/backup.sh` y `scripts/restore.sh` funcionan igual.
+
+## En un servidor propio
+
+El resto de esta guía usa `compose.yaml`, para un servidor donde solo está el escáner. Las secciones de teléfonos, respaldos y problemas valen para los dos.
+
 ## 1. Preparar el VPS
 
 Necesitas:

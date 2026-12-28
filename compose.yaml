@@ -1,4 +1,5 @@
-# Production: the whole app on one server, configured in `.env`.
+# The whole app on a server of its own, configured in `.env`. The one that shares the server with
+# Tribu Dulce is `docker-compose.prod.yml`.
 # Development uses `compose.dev.yaml`.
 name: product-scan
 
@@ -48,7 +49,7 @@ services:
       DATABASE_URL: *database-url
       APP_ACCESS_KEY: ${APP_ACCESS_KEY:-}
       EXCHANGE_RATE_PROVIDER: ${EXCHANGE_RATE_PROVIDER:-http}
-      # The one that handles HTTPS, and Nginx.
+      # The one that handles HTTPS, and the one inside `web`.
       TRUST_PROXY_HOPS: 2
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
       LOG_LEVEL: ${LOG_LEVEL:-info}

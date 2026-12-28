@@ -41,10 +41,10 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --start-interval=1s \
   CMD wget -qO /dev/null http://127.0.0.1:3000/api/health
 CMD ["node", "dist/server.js"]
 
-# This variant of Nginx never runs as root.
-FROM nginxinc/nginx-unprivileged:stable-alpine AS web
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=web-build /app/apps/web/dist /usr/share/nginx/html
+FROM caddy:2-alpine AS web
+COPY deploy/web.Caddyfile /etc/caddy/Caddyfile
+COPY --from=web-build /app/apps/web/dist /srv
+USER nobody
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --start-interval=1s \
   CMD wget -qO /dev/null http://127.0.0.1:8080/

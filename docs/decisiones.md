@@ -167,15 +167,16 @@ Lo que la especificación dejaba abierto y cómo se resolvió.
 ### Contenedores
 
 - **Solo se despliega en un VPS.** La opción de Vercel se descartó. La web sigue llamando a la ruta relativa `/api`, así que podría añadirse sin tocar el código.
-- **Caddy delante, para HTTPS.** Pide y renueva el certificado solo, algo que con Nginx necesita otra herramienta y una tarea programada. Se puede quitar si el servidor ya tiene su proxy. Nginx sigue sirviendo la web y `/api`, como pedía la especificación.
-- **Solo Caddy se abre a internet.** Nginx se publica en `127.0.0.1`, para quien use su propio proxy, y la API y PostgreSQL en ningún puerto.
-- **La API y Nginx corren sin privilegios.** Las imágenes no llevan herramientas de compilación ni código fuente.
+- **Caddy sirve la web y pasa `/api` a la API**, en lugar del Nginx de la especificación. En un servidor propio, otro Caddy pide y renueva el certificado HTTPS.
+- **En el VPS de Tribu Dulce, el Caddy del escáner recibe los dos dominios** y maneja sus certificados, sin certbot. Repite las reglas que tenía el Nginx de la tienda, que queda encendido sin puertos porque su despliegue automático lo arranca siempre.
+- **Solo Caddy se abre a internet.** La web se publica en `127.0.0.1`, para quien use su propio proxy, y la API y PostgreSQL en ningún puerto.
+- **La API y la web corren sin privilegios.** Las imágenes no llevan herramientas de compilación ni código fuente.
 - **Las migraciones son un servicio aparte** que solo se ejecuta al pedirlo.
 - **Los logs de cada contenedor se limitan a 30 MB**, para no llenar el disco.
 
 ### Red
 
-- **La API confía en dos proxies**, Caddy y Nginx, para saber la IP de cada teléfono. Una IP inventada en la cabecera no sirve para saltarse el límite de peticiones.
+- **La API confía en dos proxies**, el que maneja HTTPS y el de la imagen web, para saber la IP de cada teléfono. Una IP inventada en la cabecera no sirve para saltarse el límite de peticiones.
 
 ### Respaldos
 

@@ -1,0 +1,40 @@
+# Recibe todo el tráfico del VPS (puertos 80 y 443) y sustituye al Nginx de Tribu Dulce.
+# Caddy pide y renueva solo los certificados de los dos dominios.
+
+scaner.tribu-dulce.shop {
+	header {
+		defer
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+	}
+	reverse_proxy escaner-web:8080
+}
+
+# Las mismas reglas que tenía nginx/nginx.conf en Tribu Dulce.
+tribu-dulce.shop {
+	# Cierra la conexión sin responder.
+	@next_action header Next-Action *
+	abort @next_action
+
+	request_body {
+		max_size 10MB
+	}
+	encode gzip
+	header {
+		defer
+		X-Frame-Options "SAMEORIGIN"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy "same-origin"
+	}
+	header /static/* {
+		defer
+		Cache-Control "public, max-age=86400"
+	}
+	reverse_proxy app:3000 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Port 443
+	}
+}

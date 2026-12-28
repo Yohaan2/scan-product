@@ -1,0 +1,49 @@
+# Runs inside the web image: serves the app and passes `/api` on. HTTPS is handled by the server in
+# front: `Caddyfile`, or `vps.Caddyfile` next to Tribu Dulce.
+{
+	admin off
+	persist_config off
+	auto_https off
+	servers {
+		# Keeps the address of the phone that the server in front reports.
+		trusted_proxies static private_ranges
+	}
+}
+
+:8080 {
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:api:3000}
+	}
+
+	handle {
+		root * /srv
+		encode gzip {
+			match {
+				header Content-Type text/*
+				header Content-Type application/javascript*
+				header Content-Type application/manifest+json*
+				header Content-Type application/wasm*
+				header Content-Type image/svg+xml*
+			}
+		}
+		header {
+			X-Content-Type-Options nosniff
+			X-Frame-Options DENY
+			Referrer-Policy no-referrer
+			# `index.html` and `sw.js` are checked every time, or phones would miss new versions.
+			Cache-Control no-cache
+		}
+
+		# The names of these files change with their content.
+		@assets path /assets/*
+		handle @assets {
+			@exists file
+			header @exists Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle {
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}

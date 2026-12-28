@@ -1,0 +1,6 @@
+# Se copia a la carpeta de Tribu Dulce en el VPS como docker-compose.override.yml.
+# Su Nginx sigue encendido, porque su despliegue automático lo arranca siempre, pero deja
+# libres los puertos 80 y 443 para el Caddy del escáner.
+services:
+  nginx:
+    ports: !reset []
